@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1014" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DayZ Gidas" />
+  <title>DayZ Gidas - Taktinis Žinynas</title>
+  <link id="pwaManifestLink" rel="manifest" />
+  <style>
+    :root {
+      --bg-base: #0b0e11;
+      --bg-surface: rgba(18, 22, 27, 0.82);
+      --bg-surface-strong: rgba(24, 30, 37, 0.94);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text: #eef1f4;
+      --text-muted: #9aa6b2;
+      --amber: #e6a94b;
+      --amber-soft: rgba(230, 169, 75, 0.16);
+      --olive: #6f8f45;
+      --olive-soft: rgba(111, 143, 69, 0.22);
+      --danger: #d95c4e;
+      --danger-soft: rgba(217, 92, 78, 0.18);
+      --info: #5ca4d9;
+      --info-soft: rgba(92, 164, 217, 0.18);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; min-height: 100%; font-family: var(--font); color: var(--text); background: var(--bg-base); line-height: 1.45; overflow-x: hidden; }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(65, 88, 52, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(160, 110, 40, 0.16), transparent 45%),
+        url("1000014364.jpg"),
+        linear-gradient(160deg, #0d120e 0%, #0b0e11 55%, #121614 100%);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    #customBgLayer { position: fixed; inset: 0; z-index: -2; background-size: cover; background-position: center; display: none; }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(8, 10, 12, 0.74) 0%, rgba(8, 10, 12, 0.86) 60%, rgba(8, 10, 12, 0.94) 100%);
+      pointer-events: none;
+    }
+
+    .app { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 12px 92px; }
+
+    .header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(12, 16, 20, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      margin: 0 -12px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+    }
+    .header-inner { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--olive-soft); border: 1px solid rgba(111, 143, 69, 0.45);
+      display: flex; align-items: center; justify-content: center; color: var(--amber); font-weight: 800; font-family: var(--mono);
+    }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+    .brand h1 span { color: var(--amber); }
+    .brand p { font-size: 11px; font-family: var(--mono); color: var(--text-muted); }
+
+    .header-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .lang-toggle { display: inline-flex; background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px; padding: 2px; }
+    .lang-btn { border: none; background: transparent; color: var(--text-muted); font-family: var(--mono); font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 6px; cursor: pointer; }
+    .lang-btn.active { background: var(--olive); color: #fff; }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text);
+      font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    }
+    .btn-danger { border-color: rgba(217, 92, 78, 0.4); background: var(--danger-soft); color: #f38f84; }
+    .hidden-input { display: none !important; }
+
+    .nav-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .nav-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      padding: 8px 4px; border-radius: 9px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); color: var(--text-muted);
+      font-family: var(--mono); font-size: 10px; font-weight: 700; text-transform: uppercase; cursor: pointer;
+    }
+    .nav-btn.active { background: var(--olive-soft); border-color: rgba(111, 143, 69, 0.65); color: #d7e8bc; }
+
+    @media (min-width: 720px) {
+      .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+      .nav-btn { flex-direction: row; gap: 7px; padding: 8px 14px; font-size: 12px; }
+      .app { padding-bottom: 36px; }
+    }
+
+    .toolbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .search-row { display: flex; align-items: center; gap: 8px; }
+    .search-input {
+      width: 100%; background: var(--bg-surface); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      color: var(--text); font-size: 13px; outline: none;
+    }
+    .search-input:focus { border-color: var(--amber); }
+    .count-badge { font-family: var(--mono); font-size: 11px; color: var(--text-muted); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; white-space: nowrap; }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill { border: 1px solid var(--border); background: var(--bg-surface); color: var(--text-muted); font-family: var(--mono); font-size: 11px; font-weight: 600; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+    .pill.active { background: var(--amber-soft); border-color: rgba(230, 169, 75, 0.6); color: var(--amber); }
+
+    .loot-bar { display: none; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 14px; }
+    .loot-bar.show { display: flex; }
+    .loot-meta { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+    .loot-meta strong { color: var(--amber); }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 680px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } .grid.raid-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .card { background: var(--bg-surface); backdrop-filter: blur(12px); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-title { font-family: var(--mono); font-size: 15px; font-weight: 800; }
+    .card-sub { font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-top: 2px; }
+
+    .badge { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); white-space: nowrap; }
+    .badge-olive { background: var(--olive-soft); border-color: rgba(111,143,69,0.5); color: #b7d67a; }
+    .badge-amber { background: var(--amber-soft); border-color: rgba(230,169,75,0.5); color: var(--amber); }
+    .badge-danger { background: var(--danger-soft); border-color: rgba(217,92,78,0.5); color: #f38f84; }
+    .badge-info { background: var(--info-soft); border-color: rgba(92,164,217,0.5); color: #8bc4ee; }
+
+    .stats-box { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; background: rgba(8,11,14,0.58); border: 1px solid rgba(255,255,255,0.07); border-radius: var(--radius-sm); padding: 10px; font-family: var(--mono); font-size: 11px; }
+    .stat-label { display: block; font-size: 9px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px; }
+    .stat-val { font-weight: 700; }
+    .stat-val.amber { color: var(--amber); }
+    .card-note { font-size: 12px; color: var(--text-muted); border-top: 1px solid rgba(255,255,255,0.07); padding-top: 8px; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag { font-family: var(--mono); font-size: 10px; padding: 3px 7px; border-radius: 6px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); }
+
+    .loot-card { cursor: pointer; user-select: none; }
+    .loot-card.checked { border-color: rgba(111,143,69,0.55); background: rgba(20,30,18,0.78); }
+    .loot-row { display: flex; align-items: flex-start; gap: 10px; }
+    .check-box { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border-strong); background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 12px; font-weight: 800; }
+    .loot-card.checked .check-box { background: var(--olive); border-color: var(--olive); color: #fff; }
+    .loot-card.checked .card-title { text-decoration: line-through; color: var(--text-muted); }
+
+    .field-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px) { .field-grid.two { grid-template-columns: repeat(2, 1fr); } .field-grid.raid-top { grid-template-columns: 2fr 1fr; } }
+    .field label { display: block; font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+    .control { width: 100%; background: rgba(8,11,14,0.8); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 10px; color: var(--text); font-family: var(--mono); font-size: 12px; }
+
+    .breakdown-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-family: var(--mono); }
+    .breakdown-box { background: rgba(8,11,14,0.72); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 6px; text-align: center; }
+    .breakdown-num { font-size: 16px; font-weight: 800; color: var(--text); }
+    .breakdown-num.amber { color: var(--amber); }
+
+    .result-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; background: rgba(8,11,14,0.76); border: 1px solid rgba(230,169,75,0.45); border-radius: var(--radius-sm); padding: 12px 8px; text-align: center; font-family: var(--mono); }
+    .result-num { font-size: 20px; font-weight: 800; color: var(--amber); }
+    .result-num.green { color: #b7d67a; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11px; }
+    th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    th { background: rgba(8,11,14,0.8); color: var(--text-muted); }
+    td.center, th.center { text-align: center; }
+
+    .dial-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .dial-btn { padding: 8px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(8,11,14,0.75); color: var(--text-muted); font-family: var(--mono); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .dial-btn.active { background: var(--olive); border-color: var(--olive); color: #fff; }
+
+    .code-tracker { background: rgba(8,11,14,0.72); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; text-align: center; }
+    .code-input { width: 168px; text-align: center; font-family: var(--mono); font-size: 28px; font-weight: 800; letter-spacing: 0.22em; color: var(--amber); background: var(--bg-surface-strong); border: 1px solid rgba(111,143,69,0.65); border-radius: var(--radius-sm); padding: 8px; margin: 6px auto 12px; display: block; }
+    .step-row { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .step-btn { min-width: 52px; padding: 9px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: var(--text); font-family: var(--mono); font-size: 13px; font-weight: 800; cursor: pointer; }
+    .step-btn.primary { background: var(--olive); border-color: var(--olive); color: #fff; }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 6px; }
+    .progress-fill { height: 100%; background: var(--olive); width: 0%; }
+
+    .empty-state { display: none; text-align: center; padding: 42px 16px; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .empty-state.show { display: block; }
+  </style>
+</head>
+<body>
+  <div id="customBgLayer"></div>
+  <div class="app">
+    <header class="header">
+      <div class="header-inner">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-icon">DZ</div>
+            <div>
+              <h1>DAYZ <span id="titleSuffix">GIDAS</span></h1>
+              <p id="subtitleText">Chernarus / Livonia • Vanilla</p>
+            </div>
+          </div>
+          <div class="header-controls">
+            <div class="lang-toggle">
+              <button type="button" class="lang-btn active" id="langLtBtn">LT</button>
+              <button type="button" class="lang-btn" id="langEnBtn">EN</button>
+            </div>
+            <input type="file" id="bgFileInput" accept="image/*" class="hidden-input" />
+            <button type="button" class="btn-ghost" id="changeBgBtn"><span id="changeBgText">Fonas</span></button>
+            <button type="button" class="btn-ghost btn-danger hidden-input" id="resetBgBtn">Atstatyti</button>
+          </div>
+        </div>
+        <nav class="nav-tabs" id="navTabs"></nav>
+      </div>
+    </header>
+
+    <section class="toolbar" id="toolbar">
+      <div class="search-row">
+        <input type="search" class="search-input" id="searchInput" placeholder="Ieškoti..." />
+        <div class="count-badge" id="countBadge">0</div>
+      </div>
+      <div class="filter-pills" id="filterPills"></div>
+    </section>
+
+    <div class="loot-bar" id="lootBar">
+      <div class="loot-meta" id="lootMeta"></div>
+      <button type="button" class="btn-ghost btn-danger" id="clearLootBtn">Išvalyti žymėjimus</button>
+    </div>
+
+    <main class="grid" id="contentGrid"></main>
+
+    <div class="empty-state" id="emptyState">
+      <h3 id="emptyTitle">Rezultatų nerasta</h3>
+      <p id="emptySub">Pabandykite pakeisti paieškos žodį arba filtrą.</p>
+    </div>
+  </div>
+
+  <script>
+    // PWA manifestas su SVG ikona (kad nereikėtų atskirų paveikslėlių)
+    (() => {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0c1014"/><rect x="28" y="28" width="456" height="456" rx="76" fill="none" stroke="#6f8f45" stroke-width="16"/><text x="256" y="308" text-anchor="middle" font-family="monospace" font-weight="900" font-size="210" fill="#e6a94b">DZ</text></svg>`;
+      const iconUrl = "data:image/svg+xml," + encodeURIComponent(svgIcon);
+      const manifest = {
+        name: "DayZ Gidas",
+        short_name: "DayZ Gidas",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0b0e11",
+        theme_color: "#0c1014",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any" }]
+      };
+      const link = document.getElementById("pwaManifestLink");
+      if (link) link.href = "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest));
+
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        const swCode = `
+          const CACHE = "dayz-gidas-v1";
+          self.addEventListener("install", e => {
+            e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./"])));
+            self.skipWaiting();
+          });
+          self.addEventListener("fetch", e => {
+            if (e.request.method !== "GET") return;
+            e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match("./"))));
+          });
+        `;
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
+      }
+    })();
+
+    const STORAGE = { LANG: "dayz_lang", BG: "dayz_custom_bg", LOOT: "dayz_loot_checked", CODE_TYPE: "dayz_code_dial_type", CODE_VAL: "dayz_code_current", CODE_NOTE: "dayz_code_note" };
+
+    const UI = {
+      lt: {
+        titleSuffix: "GIDAS", subtitle: "Chernarus / Livonia • Vanilla", changeBg: "Fonas", resetBg: "Atstatyti",
+        searchPlaceholder: "Ieškoti ginklo, mašinos, loot ar recepto...", shown: "Rodoma", clearLoot: "Išvalyti žymėjimus",
+        lootMeta: (c, t) => `Pažymėkite rastus daiktus • <strong>${c}/${t}</strong>`,
+        emptyTitle: "Rezultatų nerasta", emptySub: "Pabandykite pakeisti paieškos žodį arba filtrą.",
+        tabs: { weapons: "Ginklai", vehicles: "Mašinos", loot: "Loot", crafting: "Crafting", raid: "Raid & Kodai" },
+        filters: { all: "Visi", rifle: "Automatai", sniper: "Snaiperiai", pistol: "Pistoletai", shotgun: "Šratiniai", tier1: "Tier 1–2", tier3: "Tier 3–4", gas: "Gas Zones", heli: "Heli Crash", med: "Medicina" },
+        caliber: "Kalibras", mag: "Dėtuvė", spawn: "Spawn", seats: "Vietos", fuel: "Kuras", parts: "Reikalingos dalys", zone: "Zona", rarity: "Retumas", ingredients: "Ingredientai",
+        raidTitle: "Bazės Reido Skaičiuoklė", raidSub: "Siena + Frame + Apačia (orientacinis)", target: "Sluoksnis / Bazės tipas", count: "Kiekis (sienų/vartų)",
+        mult: "Serverio koeficientas", tool: "Priemonė", wallPart: "Siena / Vartai", framePart: "Frame (rėmas)", lowerPart: "Apačia (lower)",
+        totalNeed: "Viso reikia", estTime: "Orientacinis laikas", raidNote: "Pastaba: skaičiai orientaciniai – tikslus kiekis priklauso nuo įrankių būklės ir serverio modų.",
+        tblTool: "Priemonė", tblWall: "Siena", tblFrame: "Frame", tblLower: "Apačia",
+        codeTitle: "Kodų Spynos Pagalbininkas", codeSub: "3/4 skaitmenų brute-force", lockType: "Spynos tipas", speed: "Greitis",
+        avgTime: "Vidutinis laikas", maxTime: "Maksimalus laikas", notePlaceholder: "Bazinė vieta / pastaba...", resetCode: "Nustatyti 0"
+      },
+      en: {
+        titleSuffix: "GUIDE", subtitle: "Chernarus / Livonia • Vanilla", changeBg: "BG", resetBg: "Reset",
+        searchPlaceholder: "Search weapon, vehicle, loot or recipe...", shown: "Showing", clearLoot: "Clear checks",
+        lootMeta: (c, t) => `Check found items • <strong>${c}/${t}</strong>`,
+        emptyTitle: "No results found", emptySub: "Try changing your search query or filter.",
+        tabs: { weapons: "Weapons", vehicles: "Vehicles", loot: "Loot", crafting: "Crafting", raid: "Raid & Codes" },
+        filters: { all: "All", rifle: "Rifles", sniper: "Snipers", pistol: "Pistols", shotgun: "Shotguns", tier1: "Tier 1–2", tier3: "Tier 3–4", gas: "Gas Zones", heli: "Heli Crash", med: "Medical" },
+        caliber: "Caliber", mag: "Magazine", spawn: "Spawn", seats: "Seats", fuel: "Fuel", parts: "Required parts", zone: "Zone", rarity: "Rarity", ingredients: "Ingredients",
+        raidTitle: "Base Raid Calculator", raidSub: "Wall + Frame + Lower (approx.)", target: "Layer / Base type", count: "Count (walls/gates)",
+        mult: "Server multiplier", tool: "Tool / Explosive", wallPart: "Wall / Gate", framePart: "Frame", lowerPart: "Lower",
+        totalNeed: "Total needed", estTime: "Est. time", raidNote: "Note: approximate numbers; exact amount depends on tool condition and server mods.",
+        tblTool: "Tool", tblWall: "Wall", tblFrame: "Frame", tblLower: "Lower",
+        codeTitle: "Code Lock Helper", codeSub: "3/4-dial brute-force", lockType: "Lock type", speed: "Speed",
+        avgTime: "Average time", maxTime: "Max time", notePlaceholder: "Base location / note...", resetCode: "Reset to 0"
+      }
+    };
+
+    const WEAPONS = [
+      { name: "AK-74", cat: "rifle", caliber: "5.45x39mm", mag: "30 / 45 / 60", spawn: "Tier 2–3", note: "Patikimas automatas." },
+      { name: "AKM", cat: "rifle", caliber: "7.62x39mm", mag: "30 / 75 Drum", spawn: "Tier 3–4", note: "Didelė žala arti." },
+      { name: "M4A1", cat: "rifle", caliber: "5.56x45mm", mag: "30 / 60 STANAG", spawn: "Gas / Heli", note: "Labai maža atatranka." },
+      { name: "AUR AX", cat: "rifle", caliber: "5.56x45mm", mag: "30 / 60 STANAG", spawn: "Tier 3–4", note: "Integruota optika." },
+      { name: "MOSIN 91/30", cat: "sniper", caliber: "7.62x54mmR", mag: "5 internal", spawn: "Tier 1–3", note: "Puikus ankstyvas snaiperis." },
+      { name: "TUNDRA", cat: "sniper", caliber: ".308 WIN", mag: "4 internal", spawn: "Tier 2–4", note: "Tikslus tolimas šūvis." },
+      { name: "SV-98", cat: "sniper", caliber: "7.62x54mmR", mag: "10 mag", spawn: "Gas / Heli", note: "Didelė dėtuvė." },
+      { name: "DEAGLE", cat: "pistol", caliber: ".357", mag: "9 mag", spawn: "Tier 2–3", note: "Galingas antrinis ginklas." },
+      { name: "BK-12", cat: "shotgun", caliber: "12 Gauge", mag: "1 chamber", spawn: "Tier 1–2", note: "Lengvas ir paprastas." },
+      { name: "VAIGA", cat: "shotgun", caliber: "12 Gauge", mag: "8 / 20 Drum", spawn: "Gas / Heli", note: "Automatinis šratinis." }
+    ];
+
+    const VEHICLES = [
+      { name: "ADA 4x4", seats: 5, fuel: "42L Petrol", parts: ["SparkPlug", "CarBattery", "CarRadiator", "4x Wheel"], note: "Geriausias pravažumas bekelėje." },
+      { name: "OLGA 24", seats: 5, fuel: "45L Petrol", parts: ["SparkPlug", "CarBattery", "CarRadiator", "4x Wheel"], note: "Erdvus sedanas." },
+      { name: "GUNTER 2", seats: 5, fuel: "40L Petrol", parts: ["SparkPlug", "CarBattery", "CarRadiator", "4x Wheel"], note: "Greitas mieste." },
+      { name: "SARKA 120", seats: 5, fuel: "38L Petrol", parts: ["SparkPlug", "CarBattery", "CarRadiator", "4x Wheel"], note: "Lengvai randamas." },
+      { name: "M3S TRUCK", seats: 2, fuel: "130L Diesel", parts: ["GlowPlug", "TruckBattery", "6x Wheel"], note: "Didelė cargo talpa." },
+      { name: "M1025", seats: 4, fuel: "95L Diesel", parts: ["GlowPlug", "TruckBattery", "4x Wheel"], note: "Taktinis visureigis." }
+    ];
+
+    const LOOT = [
+      { id: "plate", name: "Plate Carrier + Pouches", cat: "tier3", zone: "Tier 3–4", rarity: "Rare" },
+      { id: "nvg", name: "NVG Headstrap + Goggles", cat: "heli", zone: "Heli Crash", rarity: "Very Rare" },
+      { id: "nbc", name: "NBC Suit + Gas Mask", cat: "tier1", zone: "Tier 2–3", rarity: "Uncommon" },
+      { id: "pox", name: "PO-X Antidote", cat: "gas", zone: "Gas Zones", rarity: "Rare" },
+      { id: "epipen", name: "Epinephrine / Morphine", cat: "med", zone: "Hospital", rarity: "Common" },
+      { id: "suppressor", name: "Bottle / Standardized Suppressor", cat: "tier3", zone: "Tier 3–4", rarity: "Rare" }
+    ];
+
+    const CRAFTING = [
+      { name: "Splint (Įtvaras)", cat: "med", ing: ["Wooden Stick x4", "Bandage / Rags"], note: "Gydo lūžusį kaulą." },
+      { name: "Fireplace + Hand Drill Kit", cat: "tier1", ing: ["Bark", "Short Stick"], note: "Ugnis ir maisto kepimas." },
+      { name: "Rope + Long Stick", cat: "tier1", ing: ["Rope", "Long Stick"], note: "Meškerė maistui." },
+      { name: "Improvised Suppressor", cat: "tier3", ing: ["Plastic Bottle", "Duct Tape"], note: "Laikinas garsų slopinimas." }
+    ];
+
+    const RAID_TARGETS = [
+      { id: "wood_wall", lt: "Medinė siena / vartai (Vanilla)", en: "Wooden Wall / Gate (Vanilla)", frameMult: 1.0, lowerMult: 0.6 },
+      { id: "metal_wall", lt: "Metalinė siena / vartai", en: "Metal Wall / Gate", frameMult: 1.15, lowerMult: 0.7 }
+    ];
+
+    const RAID_TOOLS = [
+      { id: "hatchet", lt: "Hatchet (Kirvis)", en: "Hatchet", wall: 5, frame: 4, lower: 3, sec: 140 },
+      { id: "m67", lt: "M67 / RGD-5 Granatos", en: "M67 / RGD-5 Grenades", wall: 6, frame: 5, lower: 4, sec: 20 },
+      { id: "c4", lt: "Plastic Explosive (C4)", en: "Plastic Explosive (C4)", wall: 1, frame: 1, lower: 1, sec: 15 },
+      { id: "40mm", lt: "40mm HE Granatos", en: "40mm HE Grenades", wall: 10, frame: 8, lower: 6, sec: 45 },
+      { id: "ammo", lt: "5.56 / 7.62 Šoviniai", en: "5.56 / 7.62 Rounds", wall: 180, frame: 140, lower: 110, sec: 90 }
+    ];
+
+    const state = {
+      lang: localStorage.getItem(STORAGE.LANG) || "lt",
+      tab: "weapons",
+      filter: "all",
+      search: "",
+      lootChecked: JSON.parse(localStorage.getItem(STORAGE.LOOT) || "[]"),
+      raidTarget: "wood_wall",
+      raidCount: 1,
+      raidMult: 1,
+      raidTool: "hatchet",
+      codeDial: Number(localStorage.getItem(STORAGE.CODE_TYPE) || 4),
+      codeVal: Number(localStorage.getItem(STORAGE.CODE_VAL) || 0),
+      codeSpeed: 2,
+      codeNote: localStorage.getItem(STORAGE.CODE_NOTE) || ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function applyBg(dataUrl) {
+      const layer = $("customBgLayer");
+      const resetBtn = $("resetBgBtn");
+      if (dataUrl) {
+        layer.style.backgroundImage = `url("${dataUrl}")`;
+        layer.style.display = "block";
+        resetBtn.classList.remove("hidden-input");
+      } else {
+        layer.style.display = "none";
+        resetBtn.classList.add("hidden-input");
+      }
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      return h > 0 ? `${h}h ${m}m` : `${m}m`;
+    }
+
+    function renderHeader() {
+      const t = UI[state.lang];
+      document.documentElement.lang = state.lang;
+      $("titleSuffix").textContent = t.titleSuffix;
+      $("subtitleText").textContent = t.subtitle;
+      $("changeBgText").textContent = t.changeBg;
+      $("resetBgBtn").textContent = t.resetBg;
+      $("searchInput").placeholder = t.searchPlaceholder;
+      $("clearLootBtn").textContent = t.clearLoot;
+      $("emptyTitle").textContent = t.emptyTitle;
+      $("emptySub").textContent = t.emptySub;
+      $("langLtBtn").classList.toggle("active", state.lang === "lt");
+      $("langEnBtn").classList.toggle("active", state.lang === "en");
+
+      const tabKeys = ["weapons", "vehicles", "loot", "crafting", "raid"];
+      $("navTabs").innerHTML = tabKeys.map((k) =>
+        `<button type="button" class="nav-btn ${state.tab === k ? "active" : ""}" data-tab="${k}">${t.tabs[k]}</button>`
+      ).join("");
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.onclick = () => { state.tab = btn.dataset.tab; state.filter = "all"; renderAll(); };
+      });
+    }
+
+    function renderToolbar() {
+      const t = UI[state.lang];
+      const isRaid = state.tab === "raid";
+      $("toolbar").style.display = isRaid ? "none" : "flex";
+      $("lootBar").classList.toggle("show", state.tab === "loot");
+
+      if (state.tab === "loot") {
+        const checkedCount = LOOT.filter((i) => state.lootChecked.includes(i.id)).length;
+        $("lootMeta").innerHTML = t.lootMeta(checkedCount, LOOT.length);
+      }
+
+      const pillsByTab = {
+        weapons: ["all", "rifle", "sniper", "pistol", "shotgun"],
+        vehicles: ["all"],
+        loot: ["all", "tier1", "tier3", "gas", "heli", "med"],
+        crafting: ["all", "med", "tier1", "tier3"]
+      };
+      const keys = pillsByTab[state.tab] || ["all"];
+      $("filterPills").innerHTML = keys.map((k) =>
+        `<button type="button" class="pill ${state.filter === k ? "active" : ""}" data-filter="${k}">${t.filters[k] || k}</button>`
+      ).join("");
+
+      document.querySelectorAll(".pill").forEach((pill) => {
+        pill.onclick = () => { state.filter = pill.dataset.filter; renderGrid(); };
+      });
+    }
+
+    function renderGrid() {
+      const t = UI[state.lang];
+      const grid = $("contentGrid");
+      const q = state.search.trim().toLowerCase();
+      grid.classList.toggle("raid-grid", state.tab === "raid");
+
+      if (state.tab === "weapons") {
+        const list = WEAPONS.filter((w) => (state.filter === "all" || w.cat === state.filter) && (!q || `${w.name} ${w.caliber} ${w.note}`.toLowerCase().includes(q)));
+        $("countBadge").textContent = `${t.shown}: ${list.length}`;
+        $("emptyState").classList.toggle("show", list.length === 0);
+        grid.innerHTML = list.map((w) => `
+          <article class="card">
+            <div class="card-head"><div><div class="card-title">${w.name}</div><div class="card-sub">${w.cat}</div></div><span class="badge badge-olive">${w.spawn}</span></div>
+            <div class="stats-box"><div><span class="stat-label">${t.caliber}</span><span class="stat-val amber">${w.caliber}</span></div><div><span class="stat-label">${t.mag}</span><span class="stat-val">${w.mag}</span></div></div>
+            <div class="card-note">${w.note}</div>
+          </article>
+        `).join("");
+        return;
+      }
+
+      if (state.tab === "vehicles") {
+        const list = VEHICLES.filter((v) => !q || `${v.name} ${v.parts.join(" ")} ${v.note}`.toLowerCase().includes(q));
+        $("countBadge").textContent = `${t.shown}: ${list.length}`;
+        $("emptyState").classList.toggle("show", list.length === 0);
+        grid.innerHTML = list.map((v) => `
+          <article class="card">
+            <div class="card-head"><div><div class="card-title">${v.name}</div><div class="card-sub">${t.seats}: ${v.seats}</div></div><span class="badge badge-info">${v.fuel}</span></div>
+            <div class="tag-list">${v.parts.map((p) => `<span class="tag">${p}</span>`).join("")}</div>
+            <div class="card-note">${v.note}</div>
+          </article>
+        `).join("");
+        return;
+      }
+
+      if (state.tab === "loot") {
+        const list = LOOT.filter((l) => (state.filter === "all" || l.cat === state.filter) && (!q || `${l.name} ${l.zone}`.toLowerCase().includes(q)));
+        $("countBadge").textContent = `${t.shown}: ${list.length}`;
+        $("emptyState").classList.toggle("show", list.length === 0);
+        grid.innerHTML = list.map((l) => {
+          const checked = state.lootChecked.includes(l.id);
+          return `
+            <article class="card loot-card ${checked ? "checked" : ""}" data-id="${l.id}">
+              <div class="loot-row">
+                <div class="check-box">${checked ? "✓" : ""}</div>
+                <div style="flex:1">
+                  <div class="card-head"><div class="card-title">${l.name}</div><span class="badge badge-amber">${l.rarity}</span></div>
+                  <div class="card-sub">${t.zone}: ${l.zone}</div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+        grid.querySelectorAll(".loot-card").forEach((card) => {
+          card.onclick = () => {
+            const id = card.dataset.id;
+            state.lootChecked = state.lootChecked.includes(id) ? state.lootChecked.filter((x) => x !== id) : [...state.lootChecked, id];
+            localStorage.setItem(STORAGE.LOOT, JSON.stringify(state.lootChecked));
+            renderToolbar(); renderGrid();
+          };
+        });
+        return;
+      }
+
+      if (state.tab === "crafting") {
+        const list = CRAFTING.filter((c) => (state.filter === "all" || c.cat === state.filter) && (!q || `${c.name} ${c.ing.join(" ")} ${c.note}`.toLowerCase().includes(q)));
+        $("countBadge").textContent = `${t.shown}: ${list.length}`;
+        $("emptyState").classList.toggle("show", list.length === 0);
+        grid.innerHTML = list.map((c) => `
+          <article class="card">
+            <div class="card-head"><div class="card-title">${c.name}</div><span class="badge badge-olive">${t.ingredients}</span></div>
+            <div class="tag-list">${c.ing.map((i) => `<span class="tag">${i}</span>`).join("")}</div>
+            <div class="card-note">${c.note}</div>
+          </article>
+        `).join("");
+        return;
+      }
+
+      $("emptyState").classList.remove("show");
+      const target = RAID_TARGETS.find((x) => x.id === state.raidTarget) || RAID_TARGETS[0];
+      const tool = RAID_TOOLS.find((x) => x.id === state.raidTool) || RAID_TOOLS[0];
+      const cnt = Math.max(1, Math.min(10, Number(state.raidCount) || 1));
+      const mult = Number(state.raidMult) || 1;
+
+      const wallNeed = Math.ceil(tool.wall * cnt * mult);
+      const frameNeed = Math.ceil(tool.frame * cnt * target.frameMult * mult);
+      const lowerNeed = Math.ceil(tool.lower * cnt * target.lowerMult * mult);
+      const totalNeed = wallNeed + frameNeed + lowerNeed;
+      const totalSec = tool.sec * cnt * (1 + target.frameMult + target.lowerMult) * mult;
+
+      const maxCodes = state.codeDial === 3 ? 1000 : 10000;
+      const currentCode = Math.max(0, Math.min(maxCodes - 1, Number(state.codeVal) || 0));
+      const remaining = Math.max(0, maxCodes - currentCode);
+      const avgSec = (remaining / 2) / state.codeSpeed;
+      const maxSec = remaining / state.codeSpeed;
+      const pct = Math.min(100, Math.round((currentCode / maxCodes) * 100));
+
+      grid.innerHTML = `
+        <article class="card">
+          <div class="card-head"><div><div class="card-title">${t.raidTitle}</div><div class="card-sub">${t.raidSub}</div></div><span class="badge badge-danger">${mult}x</span></div>
+          <div class="field-grid raid-top">
+            <div class="field"><label>${t.target}</label><select class="control" id="raidTargetSel">${RAID_TARGETS.map((x) => `<option value="${x.id}" ${x.id === state.raidTarget ? "selected" : ""}>${x[state.lang]}</option>`).join("")}</select></div>
+            <div class="field"><label>${t.count}</label><input type="number" class="control" id="raidCountInp" min="1" max="10" value="${cnt}" /></div>
+          </div>
+          <div class="field-grid two">
+            <div class="field"><label>${t.tool}</label><select class="control" id="raidToolSel">${RAID_TOOLS.map((x) => `<option value="${x.id}" ${x.id === state.raidTool ? "selected" : ""}>${x[state.lang]}</option>`).join("")}</select></div>
+            <div class="field"><label>${t.mult}</label><select class="control" id="raidMultSel">${[1, 1.5, 2].map((m) => `<option value="${m}" ${Number(state.raidMult) === m ? "selected" : ""}>${m}x</option>`).join("")}</select></div>
+          </div>
+
+          <div class="breakdown-grid">
+            <div class="breakdown-box"><span class="stat-label">${t.wallPart}</span><div class="breakdown-num">${wallNeed}</div></div>
+            <div class="breakdown-box"><span class="stat-label">${t.framePart}</span><div class="breakdown-num amber">${frameNeed}</div></div>
+            <div class="breakdown-box"><span class="stat-label">${t.lowerPart}</span><div class="breakdown-num">${lowerNeed}</div></div>
+          </div>
+
+          <div class="result-strip">
+            <div><span class="stat-label">${t.totalNeed}</span><div class="result-num">${totalNeed}</div></div>
+            <div><span class="stat-label">${t.estTime}</span><div class="result-num green">${formatTime(totalSec)}</div></div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>${t.tblTool}</th><th class="center">${t.tblWall}</th><th class="center">${t.tblFrame}</th><th class="center">${t.tblLower}</th></tr></thead>
+              <tbody>
+                ${RAID_TOOLS.map((x) => `
+                  <tr>
+                    <td>${x[state.lang]}</td>
+                    <td class="center">${Math.ceil(x.wall * cnt * mult)}</td>
+                    <td class="center">${Math.ceil(x.frame * cnt * target.frameMult * mult)}</td>
+                    <td class="center">${Math.ceil(x.lower * cnt * target.lowerMult * mult)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="card-note">${t.raidNote}</div>
+        </article>
+
+        <article class="card">
+          <div class="card-head"><div><div class="card-title">${t.codeTitle}</div><div class="card-sub">${t.codeSub}</div></div><span class="badge badge-info">${state.codeDial}-DIAL</span></div>
+          <div class="field-grid two">
+            <div class="field"><label>${t.lockType}</label><div class="dial-toggle"><button type="button" class="dial-btn ${state.codeDial === 3 ? "active" : ""}" data-dial="3">3-Dial</button><button type="button" class="dial-btn ${state.codeDial === 4 ? "active" : ""}" data-dial="4">4-Dial</button></div></div>
+            <div class="field"><label>${t.speed}</label><select class="control" id="codeSpeedSel"><option value="1" ${state.codeSpeed === 1 ? "selected" : ""}>1 / s</option><option value="2" ${state.codeSpeed === 2 ? "selected" : ""}>2 / s</option><option value="3" ${state.codeSpeed === 3 ? "selected" : ""}>3 / s</option></select></div>
+          </div>
+          <div class="code-tracker">
+            <input type="number" class="code-input" id="codeInp" min="0" max="${maxCodes - 1}" value="${String(currentCode).padStart(state.codeDial, "0")}" />
+            <div class="step-row">
+              <button type="button" class="step-btn" data-step="-10">-10</button>
+              <button type="button" class="step-btn" data-step="-1">-1</button>
+              <button type="button" class="step-btn primary" data-step="1">+1</button>
+              <button type="button" class="step-btn primary" data-step="10">+10</button>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="card-sub">${currentCode} / ${maxCodes} (${pct}%)</div>
+          </div>
+          <div class="result-strip">
+            <div><span class="stat-label">${t.avgTime}</span><div class="result-num">${formatTime(avgSec)}</div></div>
+            <div><span class="stat-label">${t.maxTime}</span><div class="result-num green">${formatTime(maxSec)}</div></div>
+          </div>
+          <input type="text" class="control" id="codeNoteInp" placeholder="${t.notePlaceholder}" value="${state.codeNote.replace(/"/g, "&quot;")}" />
+          <button type="button" class="btn-ghost btn-danger" id="resetCodeBtn">${t.resetCode}</button>
+        </article>
+      `;
+
+      $("raidTargetSel").onchange = (e) => { state.raidTarget = e.target.value; renderGrid(); };
+      $("raidCountInp").oninput = (e) => { state.raidCount = e.target.value; renderGrid(); };
+      $("raidToolSel").onchange = (e) => { state.raidTool = e.target.value; renderGrid(); };
+      $("raidMultSel").onchange = (e) => { state.raidMult = e.target.value; renderGrid(); };
+
+      grid.querySelectorAll(".dial-btn").forEach((b) => {
+        b.onclick = () => { state.codeDial = Number(b.dataset.dial); localStorage.setItem(STORAGE.CODE_TYPE, state.codeDial); renderGrid(); };
+      });
+      $("codeSpeedSel").onchange = (e) => { state.codeSpeed = Number(e.target.value); renderGrid(); };
+      $("codeInp").onchange = (e) => { state.codeVal = Math.max(0, Math.min(maxCodes - 1, Number(e.target.value) || 0)); localStorage.setItem(STORAGE.CODE_VAL, state.codeVal); renderGrid(); };
+      grid.querySelectorAll(".step-btn").forEach((b) => {
+        b.onclick = () => { state.codeVal = Math.max(0, Math.min(maxCodes - 1, state.codeVal + Number(b.dataset.step))); localStorage.setItem(STORAGE.CODE_VAL, state.codeVal); renderGrid(); };
+      });
+      $("codeNoteInp").oninput = (e) => { state.codeNote = e.target.value; localStorage.setItem(STORAGE.CODE_NOTE, state.codeNote); };
+      $("resetCodeBtn").onclick = () => { state.codeVal = 0; localStorage.setItem(STORAGE.CODE_VAL, 0); renderGrid(); };
+    }
+
+    function renderAll() { renderHeader(); renderToolbar(); renderGrid(); }
+
+    $("langLtBtn").onclick = () => { state.lang = "lt"; localStorage.setItem(STORAGE.LANG, "lt"); renderAll(); };
+    $("langEnBtn").onclick = () => { state.lang = "en"; localStorage.setItem(STORAGE.LANG, "en"); renderAll(); };
+    $("searchInput").oninput = (e) => { state.search = e.target.value; renderGrid(); };
+    $("clearLootBtn").onclick = () => { state.lootChecked = []; localStorage.setItem(STORAGE.LOOT, "[]"); renderToolbar(); renderGrid(); };
+    $("changeBgBtn").onclick = () => $("bgFileInput").click();
+    $("bgFileInput").onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { localStorage.setItem(STORAGE.BG, r.result); } catch (_) {} applyBg(r.result); };
+      r.readAsDataURL(f);
+    };
+    $("resetBgBtn").onclick = () => { localStorage.removeItem(STORAGE.BG); applyBg(null); };
+
+    applyBg(localStorage.getItem(STORAGE.BG));
+    renderAll();
+  </script>
+</body>
+</html>
